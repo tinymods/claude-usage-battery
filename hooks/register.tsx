@@ -1,5 +1,5 @@
 import { atom, read, update } from 'claude-code'
-import type { Register } from 'claude-code'
+import type { EngineInterface, Register, Timer } from 'claude-code'
 
 import type { Limit } from '../types'
 
@@ -71,6 +71,32 @@ export const usageSvg = (cells: { label: string; l: Limit | undefined }[], now: 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><style>${style(theme)}</style>${body}</svg>`
 }
 
+const WEEK_MS = 7 * 24 * 3600 * 1000
+
+// a window whose reset time has passed is empty again; the weekly one resets every 7 days,
+// the 5-hour one only starts its next window on the next use, so its reset time is unknown until then
+export const expire = (list: Limit[], now: number): Limit[] =>
+  list.map(l => {
+    const at = l.resetsAt ? Date.parse(l.resetsAt) : NaN
+    if (!(at <= now)) return l
+    if (l.kind !== 'seven_day') return { kind: l.kind, percentUsed: 0 }
+    let next = at
+    while (next <= now) next += WEEK_MS
+    return { kind: l.kind, percentUsed: 0, resetsAt: new Date(next).toISOString() }
+  })
+
+let timer: Timer | undefined
+
+// redraw the moment the next window resets, without waiting for a response
+async function setLimits($: EngineInterface, list: Limit[]) {
+  const now = await $.clock.now()
+  const current = expire(list, now)
+  await update($, limits, () => current)
+  timer?.cancel()
+  const next = Math.min(...current.map(l => (l.resetsAt ? Date.parse(l.resetsAt) : Infinity)))
+  if (next !== Infinity) timer = $.clock.after(Math.max(1000, next - now + 1000), () => void setLimits($, current))
+}
+
 export const register: Register = (on, options) => {
   const theme = (String(options.theme ?? 'claude') in THEMES ? options.theme : 'claude') as Theme
 
@@ -78,14 +104,14 @@ export const register: Register = (on, options) => {
     // a new session has no reading until its first response, so start from the last one any session saw
     const { rateLimits } = await $.session.usage()
     const saved = ((await $.store.get('limits')) ?? []) as Limit[]
-    await update($, limits, () => (rateLimits.length > 0 ? rateLimits : saved))
+    await setLimits($, rateLimits.length > 0 ? rateLimits : saved)
     if (rateLimits.length > 0) await $.store.set('limits', rateLimits)
     return next(e)
   })
 
   on('session.measure', async ($, e, next) => {
     if (e.rateLimits.length > 0) {
-      await update($, limits, () => e.rateLimits)
+      await setLimits($, e.rateLimits)
       await $.store.set('limits', e.rateLimits)
     }
     return next(e)

@@ -1,6 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 
-import { resetText, THEMES, tone, usageSvg } from './register'
+import { expire, resetText, THEMES, tone, usageSvg } from './register'
 
 test('reset time reads like the plan card', async () => {
   const now = new Date(2026, 10, 30, 9, 0).getTime()
@@ -35,4 +35,18 @@ test('battery lights one cell per 10% and uses the chosen theme', async () => {
 test('an unknown theme falls back to claude colors', async () => {
   const svg = usageSvg([{ label: 'x', l: { kind: 'five_hour', percentUsed: 90 } }], 0, 'nope' as never)
   expect(svg.includes(THEMES.claude.light[3])).toBe(true)
+})
+
+test('a window past its reset time reads empty right away', async () => {
+  const now = Date.parse('2026-12-01T12:00:00Z')
+  const [five, week, live] = expire([
+    { kind: 'five_hour', percentUsed: 80, resetsAt: '2026-12-01T11:00:00Z' },
+    { kind: 'seven_day', percentUsed: 60, resetsAt: '2026-11-20T10:00:00Z' },
+    { kind: 'five_hour', percentUsed: 30, resetsAt: '2026-12-01T13:00:00Z' },
+  ], now)
+  expect(five?.percentUsed).toBe(0)
+  expect(five?.resetsAt).toBe(undefined)
+  expect(week?.percentUsed).toBe(0)
+  expect(week?.resetsAt).toBe('2026-12-04T10:00:00.000Z')
+  expect(live?.percentUsed).toBe(30)
 })
