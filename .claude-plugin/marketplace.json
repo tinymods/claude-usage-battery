@@ -1,0 +1,13 @@
+{
+  "name": "usage-band",
+  "owner": {
+    "name": "tlsaudwo"
+  },
+  "plugins": [
+    {
+      "name": "usage-band",
+      "source": "./"
+    }
+  ],
+  "description": "Plan usage limits as batteries above the Claude Code prompt"
+}

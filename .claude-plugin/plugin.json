@@ -1,0 +1,26 @@
+{
+  "name": "usage-band",
+  "version": "0.3.0",
+  "description": "Plan usage (5-hour and weekly) above the prompt as 10-cell batteries, with selectable color themes",
+  "author": {
+    "name": "tlsaudwo"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/tlsaudwo/usage-band",
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "theme": {
+      "type": "string",
+      "title": "Color theme",
+      "description": "Battery colors: claude, apple, muted, earth or signal",
+      "default": "claude",
+      "options": [
+        "claude",
+        "apple",
+        "muted",
+        "earth",
+        "signal"
+      ]
+    }
+  }
+}
