@@ -1,9 +1,11 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, Timer } from 'claude-code'
 
-import type { Limit } from '../types'
+import type { Limit, Neighbors } from '../types'
 
 const limits = atom({ plugin: 'usage-band', key: 'limits' } as const, [])
+// whether another plugin's row sits above or below ours, so the rules only separate real neighbors
+const neighbors = atom({ plugin: 'usage-band', key: 'neighbors' } as const, { above: false, below: false })
 
 const DAYS = ['일', '월', '화', '수', '목', '금', '토']
 
@@ -55,10 +57,17 @@ const battery = (x: number, y: number, w: number, pct: number) => {
   return s
 }
 
-export const usageSvg = (cells: { label: string; l: Limit | undefined }[], now: number, theme: Theme = 'claude', width = 720) => {
+export const usageSvg = (
+  cells: { label: string; l: Limit | undefined }[],
+  now: number,
+  theme: Theme = 'claude',
+  around: Neighbors = { above: true, below: false },
+  width = 720,
+) => {
   const height = 68
   const colW = width / cells.length
-  let body = `<line class="d" x1="0" y1="0.5" x2="${width}" y2="0.5"/>`
+  let body = around.above ? `<line class="d" x1="0" y1="0.5" x2="${width}" y2="0.5"/>` : ''
+  if (around.below) body += `<line class="d" x1="0" y1="${height - 0.5}" x2="${width}" y2="${height - 0.5}"/>`
   cells.forEach(({ label, l }, i) => {
     const x = i * colW + (i === 0 ? 0 : 16)
     const right = (i + 1) * colW - (i === cells.length - 1 ? 0 : 16)
@@ -117,6 +126,16 @@ export const register: Register = (on, options) => {
     return next(e)
   })
 
+  // the band's settled rows tell where ours sits; passed on untouched
+  on('ui.render', { component: 'AbovePromptList', plugin: '*' }, async ($, e, next) => {
+    const rows = e.props.rows
+    const at = rows.findIndex(r => r.plugin === 'usage-band')
+    const now: Neighbors = { above: at > 0, below: at >= 0 && at < rows.length - 1 }
+    const was = await read($, neighbors)
+    if (was.above !== now.above || was.below !== now.below) await update($, neighbors, () => now)
+    return next(e)
+  })
+
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     const all = await read($, limits)
     if (e.props.hasSurvey || all.length === 0) return next(e)
@@ -130,7 +149,7 @@ export const register: Register = (on, options) => {
     if (e.surface === 'desktop') {
       const { Svg } = $.ui.resolve(e)
       const alt = cells.map(c => `${c.label} ${c.l ? Math.round(c.l.percentUsed) : '-'}%`).join(', ')
-      return <Svg source={usageSvg(cells, now, theme)} alt={alt} />
+      return <Svg source={usageSvg(cells, now, theme, await read($, neighbors))} alt={alt} />
     }
 
     const { Box, Text, Progress } = $.ui.resolve(e)

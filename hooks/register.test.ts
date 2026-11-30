@@ -50,3 +50,12 @@ test('a window past its reset time reads empty right away', async () => {
   expect(week?.resetsAt).toBe('2026-12-04T10:00:00.000Z')
   expect(live?.percentUsed).toBe(30)
 })
+
+test('rules appear only next to another row', async () => {
+  const cells = [{ label: 'a', l: undefined }, { label: 'b', l: undefined }]
+  const lines = (above: boolean, below: boolean) => (usageSvg(cells, 0, 'claude', { above, below }).match(/<line /g) ?? []).length
+  expect(lines(false, false)).toBe(1) // the divider between the two batteries only
+  expect(lines(true, false)).toBe(2)
+  expect(lines(false, true)).toBe(2)
+  expect(lines(true, true)).toBe(3)
+})
