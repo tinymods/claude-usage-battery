@@ -58,5 +58,4 @@ Claude Code plugin, Claude Code status bar, rate limit monitor ·
 
 MIT
 
-This is an unofficial community project and is not affiliated with or endorsed by Anthropic.
-Anthropic과 무관한 비공식 커뮤니티 프로젝트예요.
+<sub>Unofficial · not affiliated with Anthropic</sub>
