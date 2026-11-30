@@ -1,4 +1,4 @@
-# usage-band
+# claude-usage-battery
 
 A Claude Code mod that shows your **plan usage limits** right above the prompt, as two 10-cell batteries:
 the **5-hour limit** on the left and the **weekly limit** on the right, each with its reset time.
