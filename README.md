@@ -40,6 +40,17 @@ claude plugin install usage-band --marketplace tinymods/claude-usage-battery
 
 In the Claude desktop app: click **+** next to the prompt box → **Plugins** → **Add marketplace** with `tinymods/claude-usage-battery` → **Add plugin**.
 
+## Update
+
+Plugins installed from GitHub don't update on `/reload-plugins` alone. Pull the new version first:
+
+```bash
+claude plugin marketplace update usage-band
+claude plugin update usage-band@usage-band
+```
+
+Then restart Claude Code (or run `/reload-plugins`).
+
 ## Change the theme
 
 In a terminal session: `/plugin configure usage-band`, or from a shell:
