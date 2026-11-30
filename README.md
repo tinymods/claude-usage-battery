@@ -1,5 +1,7 @@
 # Claude Usage Battery
 
+### See your Claude Code usage limits at a glance
+
 **Claude Usage Battery** (`usage-band`) is a Claude Code plugin that shows your **Claude plan usage limits**
 right above the prompt, as two 10-cell batteries: the **5-hour limit** on the left and the **weekly limit**
 on the right, each with its reset time. No more opening settings to check how much Claude usage you have left.
