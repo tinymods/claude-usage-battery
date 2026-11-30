@@ -23,7 +23,7 @@ Works with a Claude subscription (Pro / Max). On an API key there are no plan li
 At the prompt of a Claude Code terminal session:
 
 ```
-/plugin install usage-band --marketplace tlsaudwo/usage-band
+/plugin install usage-band --marketplace tinymods/claude-usage-battery
 ```
 
 Answer `y` to add the marketplace, then pick a scope (user scope shows it in every session), then pick a theme.
@@ -31,10 +31,10 @@ Answer `y` to add the marketplace, then pick a scope (user scope shows it in eve
 From a shell:
 
 ```bash
-claude plugin install usage-band --marketplace tlsaudwo/usage-band
+claude plugin install usage-band --marketplace tinymods/claude-usage-battery
 ```
 
-In the Claude desktop app: click **+** next to the prompt box → **Plugins** → **Add marketplace** with `tlsaudwo/usage-band` → **Add plugin**.
+In the Claude desktop app: click **+** next to the prompt box → **Plugins** → **Add marketplace** with `tinymods/claude-usage-battery` → **Add plugin**.
 
 ## Change the theme
 

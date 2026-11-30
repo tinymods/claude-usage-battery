@@ -3,10 +3,10 @@
   "version": "0.3.0",
   "description": "Plan usage (5-hour and weekly) above the prompt as 10-cell batteries, with selectable color themes",
   "author": {
-    "name": "tlsaudwo"
+    "name": "tinymods"
   },
   "license": "MIT",
-  "repository": "https://github.com/tlsaudwo/usage-band",
+  "repository": "https://github.com/tinymods/claude-usage-battery",
   "types": "./types/index.d.ts",
   "userConfig": {
     "theme": {
