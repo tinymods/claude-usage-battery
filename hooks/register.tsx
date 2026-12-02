@@ -95,12 +95,14 @@ export const expire = (list: Limit[], now: number): Limit[] =>
   })
 
 let timer: Timer | undefined
+let self = 'usage-band'
 
 // redraw the moment the next window resets, without waiting for a response
 async function setLimits($: EngineInterface, list: Limit[]) {
   const now = await $.clock.now()
   const current = expire(list, now)
   await update($, limits, () => current)
+  $.ui.invalidate('ui.render')
   timer?.cancel()
   const next = Math.min(...current.map(l => (l.resetsAt ? Date.parse(l.resetsAt) : Infinity)))
   if (next !== Infinity) timer = $.clock.after(Math.max(1000, next - now + 1000), () => void setLimits($, current))
@@ -129,7 +131,8 @@ export const register: Register = (on, options) => {
   // the band's settled rows tell where ours sits; passed on untouched
   on('ui.render', { component: 'AbovePromptList', plugin: '*' }, async ($, e, next) => {
     const rows = e.props.rows
-    const at = rows.findIndex(r => r.plugin === 'usage-band')
+    // the engine may name us 'usage-band@<marketplace>'; the name our own row was asked under is the one to match
+    const at = rows.findIndex(r => r.plugin === self || r.plugin.split('@')[0] === 'usage-band')
     const now: Neighbors = { above: at > 0, below: at >= 0 && at < rows.length - 1 }
     const was = await read($, neighbors)
     if (was.above !== now.above || was.below !== now.below) await update($, neighbors, () => now)
@@ -137,10 +140,12 @@ export const register: Register = (on, options) => {
   })
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
-    const all = await read($, limits)
+    self = e.plugin
+    const now = await $.clock.now()
+    // expire again while drawing: any redraw past a reset shows 0% even if the timer's write never landed
+    const all = expire(await read($, limits), now)
     if (e.props.hasSurvey || all.length === 0) return next(e)
 
-    const now = await $.clock.now()
     const cells = [
       { label: '5시간 제한', l: all.find(l => l.kind === 'five_hour') },
       { label: '주간 · 모든 모델', l: all.find(l => l.kind === 'seven_day') },
